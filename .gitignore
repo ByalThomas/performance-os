@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+*.log
+.DS_Store
+.vscode/
+.idea/
+# Local-only files: never commit
+.env*
+*.local
+*.local.*
+.leak-patterns.local
+private/
+*.tsbuildinfo
