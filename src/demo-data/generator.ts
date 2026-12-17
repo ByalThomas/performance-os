@@ -30,7 +30,7 @@ interface Prescription {
   warmups: number;
 }
 
-const SESSIONS: { title: string; dayOffset: number; lifts: Prescription[] }[] = [
+export const SESSIONS: { title: string; dayOffset: number; lifts: Prescription[] }[] = [
   {
     title: 'Lower A — Squat Focus',
     dayOffset: 0,
