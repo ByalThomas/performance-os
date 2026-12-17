@@ -1,130 +1,159 @@
 # Performance OS
 
-**A production automation system I designed and built with AI. It syncs my training data between platforms every night, checks its own integrity, and generates coaching reviews. This repository is its public, interactive showcase.**
+**A training-data system I designed and built with AI. It syncs workouts from a tracking app into a structured database, checks its own integrity, separates verified results from unverified ones, and writes a daily plan and a weekly review. This repository is its public, interactive showcase.**
 
 > **Live demo:** _not deployed yet._ Run it locally in about a minute; see [Getting started](#getting-started).
 >
 > Everything in the demo is **synthetic** and every integration is **simulated**. No accounts, API keys or personal data are involved.
 
-## At a glance
+## In 60 seconds
 
 | | |
 |---|---|
-| **What it is** | A daily-running system that integrates **Hevy** (workout tracking), **Notion** (structured data) and **Claude** (scheduled AI automations) |
-| **My role** | Problem owner, system designer and AI director. I defined the requirements, designed the data model and workflows, directed Claude to build them, and validated every change |
-| **AI's role** | Claude wrote most of the code, prompts and docs under my direction, and ran the audits and tests I specified |
-| **Status** | In daily production use since late 2026; now in maintenance mode |
-| **This repo** | A standalone demo: a simplified re-implementation of the core ideas on synthetic data, with tests and documentation |
+| **The problem** | Workout apps record what you did. They don't tell you whether the record is right, whether you're on plan, or what to do next. Exercises end up under several names, units get mixed, and an assisted rep looks the same as a clean one |
+| **What I built** | An automated pipeline between **Hevy** (workout tracking), **Notion** (structured data) and **Claude** (scheduled AI runs). It imports and validates every set, keeps one identity per exercise, separates strict results from observed ones, and produces a daily brief and a weekly review |
+| **My role** | Problem owner, system designer and AI director. I defined the requirements and data rules, designed the data model and workflows, made the product decisions, and validated every change |
+| **AI's role** | Claude wrote most of the code, prompts, tests and documentation under my direction, and ran the audits and checks I specified |
+| **Status** | Private production system in daily use since late 2026. This repo is a standalone re-implementation of its core ideas on synthetic data |
 
-### What this project demonstrates
+**Start here:** open the demo and press **Take the 60-second tour**. It visits six pages and tells you what to try on each.
+
+## What this project demonstrates
 
 | Capability | Where to see it |
 |---|---|
-| Designing and architecting a system | [Architecture](docs/architecture.md) · [Technical decisions](docs/technical-decisions.md) |
-| Using AI to build a working application | [AI-assisted development](docs/ai-assisted-development.md) · this repo |
-| Integrating multiple platforms | Hevy → Claude → Notion pipeline ([architecture](docs/architecture.md)) |
-| Automating recurring workflows | Three scheduled AI workflows ([workflows](docs/automation-workflows.md)) |
-| Analysing and visualising data | Demo: Overview, Progression and Goals pages |
-| Identifying and troubleshooting problems | [Case study](docs/case-study.md): what went wrong and what changed |
-| Validating reliability | Demo: **Sync Lab** · 29 automated tests · nightly integrity checks |
-| Managing a project from concept to production | [Case study](docs/case-study.md) |
+| Turning a messy real-world problem into explicit, testable rules | [Case study](docs/case-study.md) |
+| Designing a data model and automation workflows | [Architecture](docs/architecture.md) · demo **Architecture** page |
+| Integrating several platforms | Hevy → Claude → Notion ([workflows](docs/automation-workflows.md)) |
+| Building for reliability: idempotency, integrity checks, safe failure | Demo **Sync Lab**: four failure-and-recovery scenarios |
+| Data quality and identity management | Demo **Registry**: aliases, unverified exercises, consistency checks |
+| Analysis that refuses to overstate | Demo **Skills** (strict vs observed) and **Block** (fair adherence scoring) |
+| Directing AI and checking its work | [AI-assisted development](docs/ai-assisted-development.md) |
+| Testing | 71 automated tests (`npm test`); see [Testing](#testing-and-reliability) |
 
 ---
-
-## The problem
-
-Workout apps are good at logging and poor at analysis. My training history was split across an old app and a new one, with different units and exercise names. I had no reliable way to see long-term progress toward my goals. Generic AI chats forgot context and sometimes made numbers up.
-
-This is the same problem many businesses have. Data is split across tools, there's no trusted single record, and reports take manual work. The difference was that I needed a system I could rely on every day.
-
-## The solution
-
-```mermaid
-flowchart LR
-  H["Hevy<br/>workout app"] -->|nightly, read-only| S["Sync automation<br/>scheduled Claude run"]
-  S --> N[("Notion<br/>structured database")]
-  S --> L["Run log +<br/>integrity summary"]
-  N --> B["Morning brief<br/>scheduled Claude run"]
-  N --> W["Weekly review<br/>scheduled Claude run"]
-  W -->|proposals| A["Athlete approval"]
-```
-
-1. **Nightly sync.** New and changed workouts move from Hevy into Notion. Every write is *idempotent*: running the sync twice never creates duplicates.
-2. **Self-checking data.** Every run ends with integrity checks and a one-line health summary. Problems are flagged for review, never silently "fixed".
-3. **Analytics.** The system computes estimated strength (e1RM), trends, next-session targets and progress toward long-term goals.
-4. **AI coaching with guardrails.** A daily brief and a weekly review are written from the data. Each recommendation must cite evidence. Programming changes are proposals until I approve them.
-
-**Design principles:** never invent a number, never modify source history, checkpoint only on success, a human approves decisions, and AI usage stays cost-aware.
 
 ## Try the demo
 
 | Page | What to look for |
 |---|---|
-| **Overview** | Training volume, frequency and goal progress for a synthetic athlete |
-| **Progression** | Estimated-1RM trend per lift against a goal line, with a next-session recommendation |
-| **Goals** | Milestones and whether each goal is on pace |
-| **Workouts** | Filterable history with each workout's sync status |
-| **Weekly review** | A coaching review in the production format (rule-generated here; no AI is called) |
-| **Sync Lab** ⭐ | **The core of the project.** Run the sync pipeline yourself: re-run it to see idempotency, inject new, edited and deleted workouts, and simulate an outage to watch the checkpoint hold |
+| **Start** | What the project is, what's real and what's simulated, and who did what |
+| **Dashboard** | Today's rule-generated brief, block adherence, skill goals and strength trends |
+| **Block** | A six-week plan compared with what was done. Modified work counts; work skipped for recovery isn't scored as missed |
+| **Skills** | Why a 75-second hold against a wall doesn't count toward a 60-second freestanding goal |
+| **Sync Lab** ⭐ | Break the pipeline on purpose: messy import, source outage, tampered configuration (safe mode), interrupted backfill |
+| **Registry** | How one movement logged under several names becomes one record; resolve an unknown template ID |
+| **Architecture** | Data flow, entities and relationships, design decisions and trade-offs, test coverage |
+| Progression · Goals · Workouts · Review | Strength trends, milestones, the synced history and a rule-generated weekly review |
 
-| Overview | Sync Lab |
+| Start | Dashboard |
 |---|---|
-| ![Overview dashboard with weekly volume and goal progress](docs/screenshots/overview.png) | ![Sync Lab showing idempotent runs, a failed run and integrity checks](docs/screenshots/sync-lab.png) |
+| ![Start page explaining the problem, the solution and what is simulated](docs/screenshots/start.png) | ![Dashboard with daily brief, block adherence and skill goals](docs/screenshots/dashboard.png) |
 
-The first sync in the demo imports a deliberately messy synthetic export to show how the pipeline handles real-world data. The export includes:
-- a duplicated workout;
-- a session logged in kilograms;
-- alias exercise names;
-- an unknown exercise;
-- an invalid set.
+| Sync Lab | Training block |
+|---|---|
+| ![Sync Lab with four failure-and-recovery scenarios](docs/screenshots/sync-lab.png) | ![Training block week with a missed session and a recovery day](docs/screenshots/block.png) |
 
-## Architecture (demo)
+| Skills | Mobile |
+|---|---|
+| ![Skills page comparing strict and observed values](docs/screenshots/skills.png) | ![The Start page on a phone](docs/screenshots/mobile-start.png) |
+
+## The six ideas the demo shows
+
+1. **Exercise registry with tracking types.** Each movement has one canonical record, and its aliases point to it. It also has a tracking type (weighted reps, body-weight reps or duration). An unknown template is added as *unverified* and can't count toward a goal until a person confirms it.
+2. **Strict vs observed skill values.** A set counts toward a skill goal only when it is the exact skill and stage, unassisted, on qualifying equipment, and annotated "clean". Everything else is still shown as *observed*, so progress is visible without being overstated. Values are never summed across sets.
+3. **Training blocks and adherence.** Each session is compared with the plan:
+   - modified work (reduced or substituted) counts as done;
+   - work deferred for symptoms or recovery comes off the target instead of counting as missed.
+4. **Sync safeguards.**
+   - Configuration lives in versioned modules with fingerprints recorded at deploy time.
+   - If a module changes outside a deployment, the run goes into *safe mode*. It still imports raw data, skips everything that depends on the rules, and holds the checkpoint.
+   - A long backfill runs in pages with a cursor. It fills blanks only, never overwrites, and stops cleanly and resumes when a write fails.
+5. **Rule-based daily brief.** It reports today's session, the targets and anything that changes the plan, such as recent symptoms. It is computed from data; no AI is called in the demo.
+6. **Honest labelling.** Every simulated element is labelled as simulated, and production and demo capabilities are listed separately (below).
+
+## Architecture
+
+**Production (private):**
 
 ```mermaid
 flowchart LR
-  G["Seeded synthetic<br/>data generator"] --> S["Mock workout API<br/>(paginated)"]
-  S --> N["Normalise<br/>units, aliases"]
+  H["Hevy<br/>workout app"] -->|scheduled, read-only| S["Sync<br/>scheduled Claude run"]
+  S --> N[("Notion<br/>related databases")]
+  S --> L["Run log +<br/>integrity summary"]
+  N --> B["Daily brief<br/>scheduled Claude run"]
+  N --> W["Weekly review<br/>scheduled Claude run"]
+  W -->|proposals| A["Athlete approval"]
+```
+
+**Demo (this repository):**
+
+```mermaid
+flowchart LR
+  G["Seeded synthetic<br/>generator"] --> S["Mock workout API<br/>(paginated)"]
+  S --> IC["Config integrity<br/>check"]
+  IC --> N["Normalise<br/>units, aliases"]
   N --> V["Validate<br/>reject or flag"]
   V --> D["De-duplicate<br/>stable keys"]
   D --> U["Idempotent upsert<br/>in-memory store"]
   U --> I["Integrity checks"]
-  U --> A["Analytics"]
-  A --> R["Simulated review"]
+  U --> A["Analytics: adherence,<br/>skills, e1RM, goals"]
+  A --> R["Rule-based brief<br/>and review"]
   I --> UI["React dashboard"]
-  A --> UI
   R --> UI
 ```
 
-The demo mirrors the production *pattern*, not its implementation. The production prompts, Notion schema and business rules are private. More in [docs/architecture.md](docs/architecture.md).
+The demo mirrors the production *pattern*, not its implementation. The production prompts, schema and business rules are private. Details: [docs/architecture.md](docs/architecture.md).
 
 ## Capabilities
 
-**Production system (private, verified in daily use)**
+**Production system (private).** Verified in daily use:
 
-- Scheduled nightly Hevy → Notion sync with checkpoints and a look-back window.
-- Idempotent upserts keyed by source IDs; one-time migration of history from a previous app, with unit handling.
-- Exercise registry with exact-match aliases; soft delete when a workout is removed in Hevy.
+- Scheduled Hevy → Notion sync with checkpoints, a look-back window and idempotent upserts keyed by source IDs.
+- Exercise registry with tracking types, exact-match aliases and identity status. Unverified exercises are flagged for review.
+- Skill tracking that keeps strict and observed values apart, based on per-set technique annotations.
 - e1RM, trend, next-target, milestone and goal tracking.
-- Nightly integrity checks with a summary line.
-- Scheduled AI morning brief and weekly review with approval-gated recommendations.
+- Integrity checks on every run, with a one-line summary.
+- Scheduled AI daily brief and weekly review, with approval-gated recommendations.
 
-**Public demo (this repository)**
+**Production: built and tested, not yet deployed.** A modular sync version that adds:
+- block-aware session classification and set adherence;
+- configuration integrity checks with safe mode;
+- a resumable historical backfill.
 
-- An interactive dashboard with seven pages and accessible charts (keyboard focus, data tables, dark mode).
-- A simulated sync pipeline you can operate yourself (Sync Lab).
-- A rule-generated weekly review, clearly labelled as simulated.
-- 29 automated tests covering normalisation, validation, de-duplication, idempotency, failure recovery, the analytics and page rendering.
+It awaits my deployment approval. The demo shows these ideas working; it is not evidence that they run in production.
+
+**Public demo (this repository):**
+
+- Twelve pages, including a guided tour, with responsive layout, dark mode, keyboard support, labelled controls and data tables behind every chart.
+- A simulated sync pipeline you can operate and break (Sync Lab).
+- Simulated registry, skill qualification, block adherence, safeguards and daily brief engines, all unit-tested.
+- A rule-generated weekly review and daily brief, clearly labelled as simulated.
 
 ## Challenges and how I solved them
 
 | Challenge | What I did |
 |---|---|
-| Re-running a sync must never duplicate data | Required stable keys and upserts; verified by running twice and comparing counts |
-| An AI run stopped part-way when it hit a usage limit | Checkpoints only advance on completed runs, so the next run recovers safely; heavy full recalculations reserved for when they're justified |
-| Legacy data had different units and names | Normalise once at the boundary; an unknown weight stays empty, never 0; hand-recovered records are protected |
-| Similar exercises were merged or split inconsistently | Ran an audit, then moved to an exact-match alias registry; unknown names are flagged for a human |
-| AI coaching could over-reach | Evidence-first rules; changes are proposals until approved |
-| Some scheduled tasks couldn't be edited programmatically | Versioned specifications pasted in by hand, then verified against the stored version |
+| Re-running a sync must never duplicate data | Stable keys and upserts; verified by running twice and comparing counts |
+| A run stopped part-way when it hit a usage limit | Checkpoints only advance on completed runs, so the next run recovers safely |
+| Legacy data had different units and names | Normalise once at the boundary; an unknown weight stays empty, never 0 |
+| The same movement was logged under several names | An exact-match registry with aliases; unknown names are flagged for a person |
+| Assisted or unannotated sets could inflate skill progress | Strict and observed values kept apart; only annotated clean, unassisted sets qualify |
+| A naive adherence score would punish sensible recovery decisions | Modified counts as done; deferred work leaves the target |
+| A configuration file could drift from what was tested | Versioned modules with fingerprints; a mismatch triggers safe mode instead of guessing |
+| The sync specification approached the size limit of a scheduled task | Designed a core plus versioned modules (built and tested; awaiting deployment) |
+| AI coaching could over-reach | Evidence-first rules; programming changes are proposals until approved |
+
+## Testing and reliability
+
+- **71 automated tests** (Vitest), covering:
+  - normalisation, validation, de-duplication, idempotency, outage recovery and soft deletes;
+  - analytics;
+  - the registry, skill qualification, adherence, safeguards (safe mode and backfill) and the daily brief;
+  - every page rendering.
+- **Static checks:** strict TypeScript and ESLint (including React hooks rules).
+- **Leak scan:** checks tracked files, the build output and git history for identifier patterns.
+- **CI:** `npm run check` runs all of the above locally. GitHub Actions runs the same steps on every push, and again before each Pages deploy.
 
 ## Tech stack
 
@@ -132,9 +161,9 @@ The demo mirrors the production *pattern*, not its implementation. The productio
 |---|---|---|
 | Data source | Hevy API | Mock adapter |
 | Store | Notion databases | In-memory store |
-| Automation | Claude scheduled tasks | TypeScript sync engine |
+| Automation | Claude scheduled tasks | TypeScript engines |
 | UI | Notion dashboards | React 19 + TypeScript + Vite |
-| Quality | Nightly integrity checks | Vitest, ESLint, strict TypeScript, leak scan, GitHub Actions |
+| Quality | Integrity checks on every run; test harnesses for prompt changes | Vitest, ESLint, strict TypeScript, leak scan, GitHub Actions |
 | Hosting | — | GitHub Pages (static, free) |
 
 The demo has two runtime dependencies (React and React DOM). Charts are hand-written SVG, and there's no tracking or analytics.
@@ -145,17 +174,17 @@ I'm not a traditional software engineer, and I don't claim to have hand-written 
 
 - **Direct:** I set the goals, constraints and acceptance criteria.
 - **Design:** I made the architecture and data-model decisions from the options Claude presented.
-- **Validate:** I checked results against real data and required tests and audits before accepting changes.
+- **Validate:** I checked results against source data and required tests and audits before accepting changes.
 - **Improve:** I ran audit-and-fix cycles and decided what to change, defer or reject.
 
-Full breakdown: [docs/ai-assisted-development.md](docs/ai-assisted-development.md).
+Full breakdown: [docs/ai-assisted-development.md](docs/ai-assisted-development.md). The full story: [docs/case-study.md](docs/case-study.md).
 
 ## Security and privacy
 
 - No production code, prompts, schemas, identifiers, credentials or personal data are in this repository.
 - The demo makes no network requests. Its data is generated from a fixed seed; it is not anonymised from real records.
 - The example prompts in [`prompts/`](prompts/) were newly written for this showcase.
-- Every push runs a leak scan in CI. See [SECURITY.md](SECURITY.md) and [docs/privacy-and-security.md](docs/privacy-and-security.md).
+- CI runs a leak scan on every push. See [SECURITY.md](SECURITY.md) and [docs/privacy-and-security.md](docs/privacy-and-security.md).
 
 ## Getting started
 
@@ -169,17 +198,29 @@ npm ci
 npm run dev
 ```
 
-Other scripts: `npm test`, `npm run lint`, `npm run typecheck`, `npm run build`, `npm run leak-scan`, and `npm run check` (all of them).
+Other scripts:
+
+| Script | What it runs |
+|---|---|
+| `npm test` | Unit and page tests |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | TypeScript |
+| `npm run build` | Production build |
+| `npm run leak-scan` | Leak scan |
+| `npm run check` | All of the above |
 
 ```text
 src/
   models/        domain types
-  demo-data/     seeded synthetic generator, exercises, goals, Sync Lab scenarios
+  demo-data/     seeded synthetic data: workouts, block, registry, skill log, config modules
   integrations/  mock workout API and in-memory store
-  automation/    normalise, validate, sync engine, simulated weekly review
-  analytics/     e1RM, volume, frequency, trend, progression, goals, integrity checks
+  automation/    sync engine, safeguards (safe mode, backfill), daily brief, weekly review
+  registry/      exercise identity: resolve, validate
+  skills/        strict vs observed qualification
+  blocks/        block and adherence scoring
+  analytics/     e1RM, volume, trend, progression, goals, integrity checks
   components/    charts and UI pieces
-  pages/         the seven demo pages
+  pages/         the twelve demo pages
 tests/           automated tests
 prompts/         newly written example prompts (not production)
 docs/            architecture, case study, workflows, decisions, privacy, roadmap
@@ -187,7 +228,7 @@ docs/            architecture, case study, workflows, decisions, privacy, roadma
 
 ## Roadmap
 
-See [docs/roadmap.md](docs/roadmap.md).
+See [docs/roadmap.md](docs/roadmap.md). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## About the builder
 

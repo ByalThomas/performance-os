@@ -14,6 +14,7 @@ This showcase is built so that **nothing in it can expose or reach the private p
 
 - **Synthetic data** is generated from a fixed seed by `src/demo-data/generator.ts`. It is not derived from or anonymised from real records.
 - **Mock adapters** replace every integration. The built app makes no network requests.
+- **Synthetic identifiers:** registry template IDs use an obvious `TPL-` format, and configuration modules use invented rules. Neither resembles production.
 - **Newly written examples:** the prompts and code here were written for the showcase. They are not production code with secrets removed.
 
 ## Automated checks
