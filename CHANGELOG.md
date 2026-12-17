@@ -1,6 +1,8 @@
 # Changelog
 
-## 0.2.0 — unreleased
+## 0.2.0 — 2026-12-17
+
+Published to https://byalthomas.github.io/performance-os/.
 
 ### Added
 - **Start page and guided tour.** A 60-second, six-stop tour explains the project and what is real versus simulated, and says who did what.
@@ -30,7 +32,7 @@
   - grouped navigation (Product and Engineering), with a select menu on phones;
   - loading skeleton and an error state with retry;
   - badges, empty states and meters.
-- **Tests:** 42 new tests across registry, skills, adherence, safeguards, the daily brief and the pages, for a total of 71.
+- **Tests:** 43 new tests across registry, skills, adherence, safeguards, the daily brief and the pages, for a total of 72.
 
 ### Changed
 - The Overview page is renamed Dashboard. It adds the daily brief, block adherence and skill goals; the existing charts and goals are kept.
@@ -42,6 +44,7 @@
 - The skip link no longer changes the route; it moves focus to the main content.
 - Primary button colours now meet WCAG AA contrast (white text at 5.2:1).
 - Heading order on the Progression page.
+- The Start page's real-vs-simulated table no longer implies that safe mode runs in production. It is listed as built and tested, awaiting deployment.
 
 ### Decisions
 - No new runtime or dev dependencies.

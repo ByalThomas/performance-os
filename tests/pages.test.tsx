@@ -36,6 +36,11 @@ describe('pages', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Performance OS' })).toBeInTheDocument();
   });
 
+  it('does not claim undeployed production features are live', async () => {
+    await open('start', 'Performance OS');
+    expect(screen.getByText('Built and tested; awaiting deployment')).toBeInTheDocument();
+  });
+
   it('moves focus to the content with the skip link without leaving the page', async () => {
     await open('sync', 'Sync Lab');
     fireEvent.click(screen.getByText('Skip to content'));

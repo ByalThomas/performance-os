@@ -2,7 +2,7 @@
 
 ## Showcase
 
-- [ ] Publish the static demo on GitHub Pages (workflow ready; pending approval).
+- [x] Publish the static demo on GitHub Pages.
 - [ ] Add a CSV import so visitors can try the pipeline on their own exported data, entirely in the browser.
 - [ ] Add a body-weight-relative strength view.
 - [ ] Add an end-to-end smoke test of the built site to CI (screenshots and accessibility checks are run locally today).

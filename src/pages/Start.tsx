@@ -13,7 +13,8 @@ const REAL_VS_DEMO: [string, string, string][] = [
   ['Workout data', 'Read on a schedule from the athlete’s workout app (Hevy)', 'Generated from a fixed seed; no real person'],
   ['Database', 'Related Notion databases', 'In-memory store in your browser'],
   ['Nightly sync, daily brief, weekly review', 'Scheduled Claude runs following written specifications', 'Deterministic rules that mirror the same logic'],
-  ['Integrity checks and safe mode', 'Run on every sync', 'Run on every simulated sync; you can trigger failures'],
+  ['Integrity checks', 'Run on every sync', 'Run on every simulated sync; you can trigger failures'],
+  ['Safe mode, block adherence, resumable backfill', 'Built and tested; awaiting deployment', 'Fully working here; try them in the Sync Lab and Block pages'],
   ['Exercise registry', 'Every logged movement, with tracking types and aliases', '24 synthetic rows'],
 ];
 

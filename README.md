@@ -2,7 +2,7 @@
 
 **A training-data system I designed and built with AI. It syncs workouts from a tracking app into a structured database, checks its own integrity, separates verified results from unverified ones, and writes a daily plan and a weekly review. This repository is its public, interactive showcase.**
 
-> **Live demo:** _not deployed yet._ Run it locally in about a minute; see [Getting started](#getting-started).
+> **Live demo:** https://byalthomas.github.io/performance-os/. You can also run it locally in about a minute; see [Getting started](#getting-started).
 >
 > Everything in the demo is **synthetic** and every integration is **simulated**. No accounts, API keys or personal data are involved.
 
@@ -29,7 +29,7 @@
 | Data quality and identity management | Demo **Registry**: aliases, unverified exercises, consistency checks |
 | Analysis that refuses to overstate | Demo **Skills** (strict vs observed) and **Block** (fair adherence scoring) |
 | Directing AI and checking its work | [AI-assisted development](docs/ai-assisted-development.md) |
-| Testing | 71 automated tests (`npm test`); see [Testing](#testing-and-reliability) |
+| Testing | 72 automated tests (`npm test`); see [Testing](#testing-and-reliability) |
 
 ---
 
@@ -146,7 +146,7 @@ It awaits my deployment approval. The demo shows these ideas working; it is not 
 
 ## Testing and reliability
 
-- **71 automated tests** (Vitest), covering:
+- **72 automated tests** (Vitest), covering:
   - normalisation, validation, de-duplication, idempotency, outage recovery and soft deletes;
   - analytics;
   - the registry, skill qualification, adherence, safeguards (safe mode and backfill) and the daily brief;
