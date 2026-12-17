@@ -6,13 +6,13 @@ const idOf = (name: string) => EXERCISES.find((e) => e.name === name)!.id;
 const slug = (title: string) => title.split(' — ')[0]!.toLowerCase().replace(/\s+/g, '-');
 
 /**
- * Synthetic training block: the last six weeks of the demo history, using the generator's
+ * Synthetic training block: the last six weeks of the demo history (the dashboard views it on the morning of week 6, day 1), using the generator's
  * four-session weekly structure. Prescribed sets are the generator's working sets.
  */
 export const DEMO_BLOCK: TrainingBlock = {
   id: 'block-3',
   name: 'Block 3 — Strength & Skill',
-  start: '2026-07-27',
+  start: '2026-08-03',
   weeks: 6,
   maxMinutes: 75,
   sessions: SESSIONS.map((s) => ({

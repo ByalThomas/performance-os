@@ -23,7 +23,7 @@ async function input(date: string, over: Partial<BriefInput> = {}): Promise<Brie
 describe('daily brief', () => {
   it('names the session scheduled for the weekday and gives targets from logged data', async () => {
     const b = buildDailyBrief(await input('2026-09-07'));
-    expect(b.blockWeek).toBe('block complete');
+    expect(b.blockWeek).toBe('week 6 of 6');
     expect(b.session?.title).toBe('Lower A — Squat Focus');
     expect(b.recommendation).toBe('train');
     expect(b.targets[0]).toMatch(/^Back Squat: 3 × 4–6 @ \d+(\.5)? lb$/);

@@ -135,8 +135,8 @@ export function weekAdherence(
   asOf: string,
 ): WeekAdherence {
   const start = addDays(block.start, (week - 1) * 7);
-  // The view is "as of" a date: workouts logged later are not visible yet.
-  const live = workouts.filter((w) => !w.removedAtSource && w.date <= asOf);
+  // The view is "as of the morning of" a date: that day's and later workouts are not visible yet.
+  const live = workouts.filter((w) => !w.removedAtSource && w.date < asOf);
   const sessions: SessionAdherence[] = block.sessions.map((session) => {
     const date = addDays(start, session.weekday);
     const notes = annotations.filter((a) => a.date === date && a.sessionId === session.id);
@@ -151,7 +151,7 @@ export function weekAdherence(
         const exercises = session.prescribed.map((p) => scoreExercise(p.exerciseId, p.sets, 0, whole));
         return { session, date, status: 'deferred (recovery)', workout: null, exercises, reason: whole.reason };
       }
-      const status: SessionStatus = date > asOf ? 'upcoming' : 'not logged';
+      const status: SessionStatus = date >= asOf ? 'upcoming' : 'not logged';
       const exercises = status === 'upcoming' ? [] : session.prescribed.map((p) => scoreExercise(p.exerciseId, p.sets, 0));
       return { session, date, status, workout: null, exercises };
     }

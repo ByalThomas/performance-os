@@ -36,3 +36,9 @@ export const DEMO_MODULES: ConfigModule[] = [
     ],
   },
 ];
+
+/** Replaces one rule's text in a live module list (used by the Sync Lab to simulate an out-of-band edit). */
+export function setModuleRule(modules: ConfigModule[], id: string, index: number, text: string): void {
+  const m = modules.find((x) => x.id === id);
+  if (m && index < m.rules.length) m.rules[index] = text;
+}

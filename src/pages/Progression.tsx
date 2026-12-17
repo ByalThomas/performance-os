@@ -57,6 +57,7 @@ export function Progression({ state, version }: PageProps) {
         <Stat label="Trend" value={d.trend != null ? `${d.trend >= 0 ? '+' : ''}${d.trend} lb/wk` : '—'} note="least-squares over weekly bests" />
         <Stat label="Next session" value={d.target ? `${d.target.nextWeightLb} lb` : '—'} note="double progression" />
       </div>
+      <h2 className="sr-only">Trend chart</h2>
       <div className="card" style={{ marginTop: 16 }}>
         <LineChart
           title={`${name}: weekly best estimated 1RM (lb)`}
