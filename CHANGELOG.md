@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0 — unreleased
+## 0.3.0 — 2026-12-30
 
 ### Added
 - **Achievement detection** (`src/achievements`, new **Achievements** page, the Achievement Vault):
