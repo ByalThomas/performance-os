@@ -1,7 +1,7 @@
 {
   "name": "performance-os-showcase",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.3.0",
   "description": "Public showcase of an AI-assisted training-data pipeline and analytics dashboard, running entirely on synthetic data.",
   "type": "module",
   "scripts": {

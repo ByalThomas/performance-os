@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { createDemoState, type DemoState } from './demo-data/demoState';
 import { About } from './pages/About';
+import { Achievements } from './pages/Achievements';
 import { Architecture } from './pages/Architecture';
 import { Block } from './pages/Block';
 import type { PageProps } from './pages/context';
@@ -27,6 +28,7 @@ const GROUPS: { label: string; tabs: Tab[] }[] = [
     tabs: [
       { id: 'start', label: 'Start', Page: Start },
       { id: 'overview', label: 'Dashboard', Page: Overview },
+      { id: 'achievements', label: 'Achievements', Page: Achievements },
       { id: 'block', label: 'Block', Page: Block },
       { id: 'skills', label: 'Skills', Page: Skills },
       { id: 'progression', label: 'Progression', Page: Progression },

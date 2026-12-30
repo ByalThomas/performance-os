@@ -2,6 +2,7 @@ import type { PageProps } from './context';
 
 const EXPLORE = [
   { id: 'overview', title: 'Dashboard', text: 'Today’s brief, training adherence, skill progress and strength trends in one view.' },
+  { id: 'achievements', title: 'Achievement Vault', text: 'Personal records with the value they beat, baselines and improvements — and why some rows are held for review.' },
   { id: 'block', title: 'Training block', text: 'A six-week plan compared with what was actually done — with recovery days scored fairly.' },
   { id: 'skills', title: 'Skills', text: 'Why a 75-second hold against a wall doesn’t count toward a freestanding goal.' },
   { id: 'sync', title: 'Sync Lab', text: 'Cause an outage, tamper with the configuration or interrupt a backfill, and watch it recover.' },
@@ -16,6 +17,7 @@ const REAL_VS_DEMO: [string, string, string][] = [
   ['Integrity checks', 'Run on every sync', 'Run on every simulated sync; you can trigger failures'],
   ['Safe mode, block adherence, resumable backfill', 'Built and tested; awaiting deployment', 'Fully working here; try them in the Sync Lab and Block pages'],
   ['Exercise registry', 'Every logged movement, with tracking types and aliases', '24 synthetic rows'],
+  ['Achievements, plateau states, record context', 'Scheduled Claude runs following written rules; deployed December 2026', 'Deterministic code implementing the same rules on synthetic data'],
 ];
 
 export function Start({ go, startTour }: PageProps) {

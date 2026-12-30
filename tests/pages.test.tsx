@@ -6,6 +6,7 @@ import { generateDemoWorkouts } from '../src/demo-data/generator';
 const PAGES = [
   ['start', 'Performance OS'],
   ['overview', 'Dashboard'],
+  ['achievements', 'Achievement Vault'],
   ['block', 'Training block'],
   ['skills', 'Skills'],
   ['progression', 'Progression'],

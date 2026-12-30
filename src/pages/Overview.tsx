@@ -1,5 +1,7 @@
 import { useMemo, useState } from 'react';
-import { activeSets, goalProgress, weeklyFrequency, weeklyVolume } from '../analytics/metrics';
+import { demoAchievements } from '../achievements/demo';
+import { formatImprovement, formatValue, latestSummary, TYPE_LABEL, weekCounts } from '../achievements/records';
+import { activeSets, goalProgress, weekStart, weeklyFrequency, weeklyVolume } from '../analytics/metrics';
 import { buildDailyBrief } from '../automation/dailyBrief';
 import { blockWeek, weekAdherence } from '../blocks/adherence';
 import { BarChart } from '../components/Charts';
@@ -10,7 +12,7 @@ import { EXERCISES, GOALS } from '../demo-data/exercises';
 import { SKILL_GOALS } from '../demo-data/skillLog';
 import { DEMO_PAIN_NOTES, DEMO_PROGRESSION, DEMO_RECOVERY } from '../demo-data/wellbeing';
 import { evaluateSkillGoal } from '../skills/skills';
-import { addDays } from '../utils/dates';
+import { addDays, WEEKDAYS, weekday } from '../utils/dates';
 import { formatNumber } from '../utils/format';
 import type { PageProps } from './context';
 
@@ -21,6 +23,15 @@ const REC_TONE = { train: 'good', conditional: 'warn', rest: 'neutral' } as cons
 
 export function Overview({ state, version, go }: PageProps) {
   const [briefDate, setBriefDate] = useState(DEMO_TODAY);
+  const ach = useMemo(() => demoAchievements(state), [state, version]); // eslint-disable-line react-hooks/exhaustive-deps
+  const latest = useMemo(() => latestSummary(ach.workouts, ach.achievements, ach.sets), [ach]);
+  const week = useMemo(() => {
+    const from = weekStart(DEMO_TODAY);
+    const to = addDays(from, 6);
+    const sessions = ach.workouts.filter((w) => !w.removedAtSource && w.date >= from && w.date <= to && w.date <= DEMO_TODAY).length;
+    const target = DEMO_BLOCK.sessions.length;
+    return { from, to, sessions, target, pct: Math.round((sessions / target) * 100), ...weekCounts(ach.achievements, from, to) };
+  }, [ach]);
   const brief = useMemo(() => {
     const lastRun = state.store.runs.at(-1);
     return buildDailyBrief({
@@ -33,9 +44,11 @@ export function Overview({ state, version, go }: PageProps) {
       recovery: briefDate >= (DEMO_RECOVERY.since ?? '') && briefDate <= addDays(DEMO_RECOVERY.since ?? briefDate, 7) ? DEMO_RECOVERY : { status: 'normal' },
       progression: DEMO_PROGRESSION,
       warnings: (lastRun?.issues ?? []).filter((i) => i.severity === 'warning').map((i) => i.message),
+      achievements: ach.achievements.filter((a) => a.date < briefDate),
+      setContext: ach.context,
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state, version, briefDate]);
+  }, [state, version, briefDate, ach]);
   const adherence = useMemo(() => {
     const workouts = [...state.store.workouts.values()];
     const sets = [...state.store.sets.values()];
@@ -76,6 +89,55 @@ export function Overview({ state, version, go }: PageProps) {
         {DEMO_TODAY}.
       </p>
 
+      <div className="card" aria-labelledby="latest-h" style={{ marginBottom: 16 }}>
+        <div className="row-between">
+          <h2 id="latest-h" style={{ margin: 0 }}>
+            Latest achievements <span className="small muted">(simulated detection)</span>
+          </h2>
+          <a href="#achievements" className="small" onClick={(e) => (e.preventDefault(), go('achievements'))}>
+            Achievement Vault →
+          </a>
+        </div>
+        {latest ? (
+          <>
+            <p style={{ margin: '8px 0' }}>
+              <span className="muted">
+                Latest workout · {WEEKDAYS[weekday(latest.workout.date)]}, {latest.workout.date} · {latest.workout.title}
+              </span>
+              <br />
+              <strong>
+                {latest.records.length === 0
+                  ? `No new personal records this time — ${latest.workingSets} working sets logged. Steady sessions build the next record.`
+                  : `${latest.records.length} new personal record${latest.records.length === 1 ? '' : 's'} across ${latest.exercises} exercise${latest.exercises === 1 ? '' : 's'}`}
+              </strong>
+            </p>
+            {latest.records.length > 0 && (
+              <ul className="small">
+                {latest.records.slice(0, 5).map((r) => (
+                  <li key={r.key}>
+                    {EXERCISES.find((e) => e.id === r.exerciseId)?.name} · {TYPE_LABEL[r.type]} · {r.previous ? `${formatValue(r.previous)} (${r.previous.date}) → ` : ''}
+                    {formatValue(r.value)} · {formatImprovement(r)}
+                    {r.painContext != null ? ' · pain reported' : ''}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {latest.underReview.length > 0 && (
+              <p className="small muted" style={{ margin: 0 }}>
+                {latest.underReview.length} under review (equipment comparability unknown): shown in the Vault, not counted.
+              </p>
+            )}
+          </>
+        ) : (
+          <p className="small muted">No workouts processed yet.</p>
+        )}
+        <p className="small" style={{ margin: '8px 0 0' }}>
+          This week ({week.from} – {week.to}): <strong>{week.sessions} / {week.target} sessions ({week.pct}%)</strong> · {week.records} confirmed
+          records · {week.baselines} baselines{week.improvements ? ` · ${week.improvements} improvements` : ''}
+          <span className="muted"> · viewed on the morning of {DEMO_TODAY}; the summary above stays until a newer workout is processed</span>
+        </p>
+      </div>
+
       <div className="card brief" aria-labelledby="brief-h">
         <div className="row-between">
           <h2 id="brief-h" style={{ margin: 0 }}>
@@ -103,8 +165,11 @@ export function Overview({ state, version, go }: PageProps) {
           <div>
             <h3>Targets</h3>
             <ul className="small">
-              {brief.targets.map((t) => (
-                <li key={t}>{t}</li>
+              {brief.targets.map((t, i) => (
+                <li key={t}>
+                  {t}
+                  {brief.records[i] ? <div className="muted">Record context (reference, not a target): {brief.records[i]}</div> : null}
+                </li>
               ))}
             </ul>
           </div>

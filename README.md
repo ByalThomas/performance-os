@@ -27,9 +27,9 @@
 | Integrating several platforms | Hevy → Claude → Notion ([workflows](docs/automation-workflows.md)) |
 | Building for reliability: idempotency, integrity checks, safe failure | Demo **Sync Lab**: four failure-and-recovery scenarios |
 | Data quality and identity management | Demo **Registry**: aliases, unverified exercises, consistency checks |
-| Analysis that refuses to overstate | Demo **Skills** (strict vs observed) and **Block** (fair adherence scoring) |
+| Analysis that refuses to overstate | Demo **Skills** (strict vs observed), **Block** (fair adherence scoring) and **Achievements** (records only against comparable history) |
 | Directing AI and checking its work | [AI-assisted development](docs/ai-assisted-development.md) |
-| Testing | 72 automated tests (`npm test`); see [Testing](#testing-and-reliability) |
+| Testing | 94 automated tests (`npm test`); see [Testing](#testing-and-reliability) |
 
 ---
 
@@ -38,17 +38,18 @@
 | Page | What to look for |
 |---|---|
 | **Start** | What the project is, what's real and what's simulated, and who did what |
-| **Dashboard** | Today's rule-generated brief, block adherence, skill goals and strength trends |
+| **Dashboard** | Latest achievements and this week's sessions, today's rule-generated brief with record context, block adherence, skill goals and strength trends |
+| **Achievements** | Every personal record with the value it beat, first-time baselines, meaningful improvements and rows held for review |
 | **Block** | A six-week plan compared with what was done. Modified work counts; work skipped for recovery isn't scored as missed |
 | **Skills** | Why a 75-second hold against a wall doesn't count toward a 60-second freestanding goal |
 | **Sync Lab** ⭐ | Break the pipeline on purpose: messy import, source outage, tampered configuration (safe mode), interrupted backfill |
 | **Registry** | How one movement logged under several names becomes one record; resolve an unknown template ID |
 | **Architecture** | Data flow, entities and relationships, design decisions and trade-offs, test coverage |
-| Progression · Goals · Workouts · Review | Strength trends, milestones, the synced history and a rule-generated weekly review |
+| Progression · Goals · Workouts · Review | Strength trends with a four-state trend assessment, milestones, the synced history and a rule-generated weekly review |
 
 | Start | Dashboard |
 |---|---|
-| ![Start page explaining the problem, the solution and what is simulated](docs/screenshots/start.png) | ![Dashboard with daily brief, block adherence and skill goals](docs/screenshots/dashboard.png) |
+| ![Start page explaining the problem, the solution and what is simulated](docs/screenshots/start.png) | ![Dashboard with latest achievements, the daily brief with record context, and block adherence](docs/screenshots/dashboard.png) |
 
 | Sync Lab | Training block |
 |---|---|
@@ -58,7 +59,11 @@
 |---|---|
 | ![Skills page comparing strict and observed values](docs/screenshots/skills.png) | ![The Start page on a phone](docs/screenshots/mobile-start.png) |
 
-## The six ideas the demo shows
+**Achievement Vault**
+
+![Achievement Vault listing records with the previous values they beat](docs/screenshots/achievements.png)
+
+## The ideas the demo shows
 
 1. **Exercise registry with tracking types.** Each movement has one canonical record, and its aliases point to it. It also has a tracking type (weighted reps, body-weight reps or duration). An unknown template is added as *unverified* and can't count toward a goal until a person confirms it.
 2. **Strict vs observed skill values.** A set counts toward a skill goal only when it is the exact skill and stage, unassisted, on qualifying equipment, and annotated "clean". Everything else is still shown as *observed*, so progress is visible without being overstated. Values are never summed across sets.
@@ -71,6 +76,14 @@
    - A long backfill runs in pages with a cursor. It fills blanks only, never overwrites, and stops cleanly and resumes when a write fails.
 5. **Rule-based daily brief.** It reports today's session, the targets and anything that changes the plan, such as recent symptoms. It is computed from data; no AI is called in the demo.
 6. **Honest labelling.** Every simulated element is labelled as simulated, and production and demo capabilities are listed separately (below).
+7. **Achievements that hold up** (new in 0.3.0). Records are detected against each exercise's own earlier working sets, as they stood before the workout:
+   - a first logged performance is a baseline, never a record;
+   - more reps at a load below 80% of the heaviest working weight is a *meaningful improvement*, not a record;
+   - injury-affected sets never set or hold a record, and excluding them never lowers the bar;
+   - pain is context, not invalidation: the record counts, is labelled, and is never used to justify more load;
+   - unknown equipment comparability keeps a row visible *under review* but uncounted;
+   - stable keys make detection idempotent.
+8. **Evidence-based coaching** (new in 0.3.0). A trend is described by one of four states: insufficient evidence, normal variability, potential stagnation (flat but explained) or supported plateau (flat with no explanation). Only a supported plateau can justify suggesting a change, and missing a record is never on its own a plateau. The daily brief shows the most relevant record for each target as context, never as the target, and holds the load after a painful session.
 
 ## Architecture
 
@@ -115,6 +128,7 @@ The demo mirrors the production *pattern*, not its implementation. The productio
 - e1RM, trend, next-target, milestone and goal tracking.
 - Integrity checks on every run, with a one-line summary.
 - Scheduled AI daily brief and weekly review, with approval-gated recommendations.
+- A nightly achievements digest (since December 2026): personal records, baselines and improvements against comparable history, with review states and a dashboard headline. In December 2026 the daily brief gained record context, pain-aware progression gating and the four-state trend assessment.
 
 **Production: built and tested, not yet deployed.** A modular sync version that adds:
 - block-aware session classification and set adherence;
@@ -125,9 +139,9 @@ It awaits my deployment approval. The demo shows these ideas working; it is not 
 
 **Public demo (this repository):**
 
-- Twelve pages, including a guided tour, with responsive layout, dark mode, keyboard support, labelled controls and data tables behind every chart.
+- Thirteen pages, including a guided tour, with responsive layout, dark mode, keyboard support, labelled controls and data tables behind every chart.
 - A simulated sync pipeline you can operate and break (Sync Lab).
-- Simulated registry, skill qualification, block adherence, safeguards and daily brief engines, all unit-tested.
+- Simulated registry, skill qualification, block adherence, safeguards, achievements, trend-assessment and daily brief engines, all unit-tested.
 - A rule-generated weekly review and daily brief, clearly labelled as simulated.
 
 ## Challenges and how I solved them
@@ -143,13 +157,16 @@ It awaits my deployment approval. The demo shows these ideas working; it is not 
 | A configuration file could drift from what was tested | Versioned modules with fingerprints; a mismatch triggers safe mode instead of guessing |
 | The sync specification approached the size limit of a scheduled task | Designed a core plus versioned modules (built and tested; awaiting deployment) |
 | AI coaching could over-reach | Evidence-first rules; programming changes are proposals until approved |
+| Record announcements could reward the wrong things | Records count only against comparable history; pain is labelled and never drives progression; unknown equipment is held for review |
+| "No new record" could be misread as a plateau | Four explicit trend states; only an unexplained flat trend counts as a plateau |
 
 ## Testing and reliability
 
-- **72 automated tests** (Vitest), covering:
+- **94 automated tests** (Vitest), covering:
   - normalisation, validation, de-duplication, idempotency, outage recovery and soft deletes;
   - analytics;
   - the registry, skill qualification, adherence, safeguards (safe mode and backfill) and the daily brief;
+  - achievement detection (baselines, records, the 80% rule, injury exclusion, pain context, review states, idempotency) and the four trend states;
   - every page rendering.
 - **Static checks:** strict TypeScript and ESLint (including React hooks rules).
 - **Leak scan:** checks tracked files, the build output and git history for identifier patterns.

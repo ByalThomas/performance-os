@@ -30,7 +30,9 @@ flowchart LR
 | Skills | `src/skills` | Parsing per-set quality notes; strict vs observed qualification against a skill goal |
 | Blocks | `src/blocks` | Training block plan; per-exercise and per-week adherence (done, modified, partial, deferred, missed) |
 | Safeguards | `src/automation/safeguards.ts` | Module fingerprints and manifest; guarded sync with safe mode; resumable, non-overwriting backfill |
-| Daily brief | `src/automation/dailyBrief.ts` | Rule-based plan for a given morning: session, targets, symptom adjustments |
+| Daily brief | `src/automation/dailyBrief.ts` | Rule-based plan for a given morning: session, targets, symptom adjustments, record context, pain gating |
+| Achievements | `src/achievements` | Record detection against comparable history; baselines, meaningful improvements, review states; latest-workout headline and weekly counts |
+| Coaching | `src/coaching` | Four-state trend assessment (insufficient evidence, normal variability, potential stagnation, supported plateau) |
 | UI | `src/components`, `src/pages` | Static React dashboard with hash navigation |
 
 ### Sync flow

@@ -86,6 +86,8 @@ I'm deliberately not quoting time savings, performance numbers or business outco
 
 ## 9. Future work
 
+- In production, achievements, record context and trend states went live in December 2026 and are now frozen for the season. Next come proposals for goal-qualification accuracy, skill tracking and muscle coverage.
+
 - Deploy the modular sync version once I approve it, and validate its first live runs.
 - In the showcase: a CSV import so visitors can run the pipeline on their own export, entirely in the browser. Also an end-to-end smoke test of the built site.
 - Apply the same approach to other operational problems: a trusted record, explicit rules, automated checks and a human approval gate.

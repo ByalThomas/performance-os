@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.3.0 — unreleased
+
+### Added
+- **Achievement detection** (`src/achievements`, new **Achievements** page, the Achievement Vault):
+  - personal records against each exercise's own earlier working sets, compared with the record as it stood before the workout;
+  - working-weight records, rep records at an existing load, and rep records for bodyweight work;
+  - first-time baselines (never records) and meaningful improvements (more reps at a load below 80% of the heaviest working weight);
+  - injury-affected sets never set or hold a record, and excluding them never lowers the bar;
+  - pain is context: a painful but valid set still counts, is labelled, and is never a basis for progression;
+  - a structured review state: unknown equipment comparability keeps a row visible but uncounted;
+  - deterministic keys, so detection is idempotent;
+  - views for recent records, baselines, improvements, rows needing review and all rows, with an exercise filter.
+- **Latest achievements** on the Dashboard: the latest workout with its weekday, "N new personal records across M exercises", up to five record lines (previous → new, absolute and % change), rows under review, and this week's sessions out of the block's weekly target with a percentage.
+- **Trend assessment** (`src/coaching/plateau.ts`, on the Progression page): four states (insufficient evidence, normal variability, potential stagnation, supported plateau), with stated reasons. Only a supported plateau may justify suggesting a change.
+- **Daily brief:** record context for each target (the working-weight record, plus the rep record at the planned load when one exists), shown as reference and never as the target. Pain of 4/10 or more on the last session holds the load.
+- **Tests:** 22 new tests (achievements, trend states, brief record context and gating, the new page), for a total of 94.
+
+### Changed
+- Start page: an Achievement Vault card and a real-vs-simulated row for achievements, trend states and record context.
+- README, architecture, roadmap and case study updated.
+
+### Decisions
+- No new runtime or dev dependencies.
+- Review status is a structured field, not a text prefix in notes.
+- All new data is synthetic; set context reuses the demo's existing invented symptom notes.
+
 ## 0.2.0 — 2026-12-17
 
 Published to https://byalthomas.github.io/performance-os/.

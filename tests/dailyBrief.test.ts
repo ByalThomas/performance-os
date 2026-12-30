@@ -63,3 +63,41 @@ describe('daily brief', () => {
     expect(b.recommendation).toBe('train');
   });
 });
+
+describe('daily brief record context and gating', () => {
+  it('adds record context per target without changing the target, and holds load after a painful last session', async () => {
+    const { demoAchievements } = await import('../src/achievements/demo');
+    const state = await createDemoState();
+    const { achievements, context, sets } = demoAchievements(state);
+    const base = await input('2026-09-07');
+    const plain = buildDailyBrief(base);
+    const withCtx = buildDailyBrief({ ...base, achievements, setContext: context });
+    expect(withCtx.targets).toEqual(plain.targets);
+    expect(withCtx.records).toHaveLength(withCtx.targets.length);
+    expect(withCtx.records[0]).toMatch(/^Working-weight record: \d+(\.5)? lb × \d+ reps \(2026-/);
+
+    // Find a session whose plain target increases the load, then report pain on that exercise's last session.
+    const { nextTarget } = await import('../src/analytics/metrics');
+    const { addDays } = await import('../src/utils/dates');
+    let found: { date: string; exerciseId: string; idx: number } | null = null;
+    for (let d = '2026-08-03'; d <= '2026-09-07' && !found; d = addDays(d, 1)) {
+      const b = buildDailyBrief(await input(d));
+      if (!b.session || b.sessionDate !== d) continue;
+      const visible = sets.filter((s) => s.date < d);
+      b.session.prescribed.forEach((p, idx) => {
+        const rule = DEMO_PROGRESSION[p.exerciseId];
+        const t = rule && nextTarget(visible, p.exerciseId, rule.range, rule.inc);
+        if (!found && t && t.nextWeightLb > t.lastWeightLb && !b.targets[idx]!.includes('hold')) found = { date: d, exerciseId: p.exerciseId, idx };
+      });
+    }
+    expect(found).not.toBeNull();
+    const f = found!;
+    const visible = sets.filter((s) => s.date < f.date);
+    const rule = DEMO_PROGRESSION[f.exerciseId]!;
+    const t = nextTarget(visible, f.exerciseId, rule.range, rule.inc)!;
+    const painful = Object.fromEntries(visible.filter((s) => s.exerciseId === f.exerciseId && s.date === t.lastDate).map((s) => [s.key, { pain: 4 }]));
+    const dayInput = await input(f.date);
+    expect(buildDailyBrief(dayInput).targets[f.idx]).toContain(`@ ${t.nextWeightLb} lb`);
+    expect(buildDailyBrief({ ...dayInput, setContext: painful }).targets[f.idx]).toContain(`@ ${t.lastWeightLb} lb (hold load: pain 4/10 last session)`);
+  });
+});

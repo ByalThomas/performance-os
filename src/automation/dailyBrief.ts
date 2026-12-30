@@ -11,8 +11,12 @@
  * - Recent joint pain makes the recommendation conditional, and pain ≥ 5/10 suggests a professional assessment.
  *   The brief never diagnoses and never prescribes rehabilitation.
  * - Targets come only from logged data. Unknown values say "no data"; they are never invented.
+ * - Records are context, never targets: each target lists the most relevant confirmed record (working-weight,
+ *   or reps at the planned load), but the target itself still comes from the programmed range.
+ * - Pain of 4/10 or more on the last comparable session holds the load: a painful set is never a basis for progression.
  */
 import type { Exercise, SetRecord, WorkoutRecord } from '../models/types';
+import { formatValue, recordContext, TYPE_LABEL, type Achievement, type SetContext } from '../achievements/records';
 import { nextTarget } from '../analytics/metrics';
 import { blockWeek, sessionOn, type BlockSession, type TrainingBlock } from '../blocks/adherence';
 import { addDays, daysBetween, WEEKDAYS, weekday } from '../utils/dates';
@@ -45,6 +49,10 @@ export interface BriefInput {
   warnings: string[];
   /** A morning brief sees workouts up to yesterday; an evening one also sees today's. Default morning. */
   timeOfDay?: 'morning' | 'evening';
+  /** Detected achievements, for record context (optional). */
+  achievements?: Achievement[];
+  /** Per-set pain context, for progression gating (optional). */
+  setContext?: Record<string, SetContext>;
 }
 
 export type Recommendation = 'train' | 'rest' | 'conditional';
@@ -59,6 +67,8 @@ export interface DailyBrief {
   recommendation: Recommendation;
   reason: string;
   targets: string[];
+  /** Record context for each target, in the same order (empty string when there is none). */
+  records: string[];
   considerations: string[];
   warnings: string[];
   summaryLine: string;
@@ -124,11 +134,13 @@ export function buildDailyBrief(input: BriefInput): DailyBrief {
   }
 
   const targets: string[] = [];
+  const records: string[] = [];
   if (upcoming) {
     for (const p of upcoming.session.prescribed) {
       const rule = progression[p.exerciseId];
       if (!rule) {
         targets.push(`${name(p.exerciseId)}: ${p.sets} sets — accessory, double progression.`);
+        records.push(recordText(input.achievements, p.exerciseId, null));
         continue;
       }
       const t = nextTarget(
@@ -137,12 +149,16 @@ export function buildDailyBrief(input: BriefInput): DailyBrief {
         rule.range,
         rule.inc,
       );
-      const hold = affecting.some((a) => a.aggravatedBy.includes(p.exerciseId));
+      const symptomHold = affecting.some((a) => a.aggravatedBy.includes(p.exerciseId));
+      const lastPain = t ? lastSessionPain(visibleSets, input.setContext, p.exerciseId, t.lastDate) : null;
+      const hold = symptomHold || (lastPain != null && t != null && t.nextWeightLb > t.lastWeightLb);
+      const why = symptomHold ? 'symptoms' : `pain ${lastPain}/10 last session`;
       targets.push(
         t
-          ? `${name(p.exerciseId)}: ${p.sets} × ${rule.range[0]}–${rule.range[1]} @ ${hold ? t.lastWeightLb : t.nextWeightLb} lb${hold ? ' (hold load: symptoms)' : ''}`
+          ? `${name(p.exerciseId)}: ${p.sets} × ${rule.range[0]}–${rule.range[1]} @ ${hold ? t.lastWeightLb : t.nextWeightLb} lb${hold ? ` (hold load: ${why})` : ''}`
           : `${name(p.exerciseId)}: no data — establish a baseline conservatively.`,
       );
+      records.push(recordText(input.achievements, p.exerciseId, t ? (hold ? t.lastWeightLb : t.nextWeightLb) : null));
     }
   }
 
@@ -157,8 +173,27 @@ export function buildDailyBrief(input: BriefInput): DailyBrief {
     recommendation,
     reason,
     targets,
+    records,
     considerations,
     warnings: input.warnings,
     summaryLine: `BRIEF ${date} · ${weekLabel} · next: ${sessionText} · ${recommendation}${considerations.length ? ` · ${considerations.length} considerations` : ''}`,
   };
+}
+
+/** Highest pain (≥ 4/10) recorded on the exercise's working sets in its last session, or null. */
+function lastSessionPain(sets: SetRecord[], ctx: Record<string, SetContext> | undefined, exerciseId: string, date: string): number | null {
+  if (!ctx) return null;
+  const pains = sets
+    .filter((s) => s.exerciseId === exerciseId && s.date === date && s.role === 'working')
+    .map((s) => ctx[s.key]?.pain ?? 0)
+    .filter((p) => p >= 4);
+  return pains.length ? Math.max(...pains) : null;
+}
+
+/** "Record context" text: the most relevant confirmed records, labelled by type. Never a target. */
+function recordText(achievements: Achievement[] | undefined, exerciseId: string, plannedLb: number | null): string {
+  if (!achievements) return '';
+  return recordContext(achievements, exerciseId, plannedLb)
+    .map((a) => `${TYPE_LABEL[a.type]}: ${formatValue(a.value)} (${a.date})`)
+    .join(' · ');
 }
